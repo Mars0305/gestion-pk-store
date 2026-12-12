@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Pinkeli Admin — Panel Móvil</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root {
+      --vino-oscuro: #2b0507;
+      --vino-card: #460a0e;
+      --vino-boton: #75161d;
+      --vino-hover: #961e27;
+      --crema: #fff9f5;
+      --rosa-suave: #f3c6cc;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--vino-oscuro);
+      color: var(--crema);
+      padding: 16px;
+    }
+    .contenedor { max-width: 680px; margin: 0 auto; }
+    .card {
+      background: var(--vino-card);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+    }
+    h1, h2 { margin: 0 0 12px; color: var(--rosa-suave); }
+    h1 { font-size: 1.4rem; }
+    h2 { font-size: 1.15rem; }
+    label { display: block; font-size: 0.85rem; margin: 10px 0 4px; color: var(--crema); }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--rosa-suave);
+      background: var(--vino-oscuro);
+      color: var(--crema);
+      font-size: 1rem;
+    }
+    .fila-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .chk-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      font-size: 0.95rem;
+    }
+    .chk-row input { width: 20px; height: 20px; accent-color: var(--vino-boton); }
+    button {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    .btn-crema { background: var(--crema); color: var(--vino-oscuro); }
+    .btn-crema:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-vino { background: var(--vino-boton); color: var(--crema); }
+    .btn-secundario { background: transparent; border: 1px solid var(--rosa-suave); color: var(--rosa-suave); }
+    .lista-productos {
+      max-height: 240px;
+      overflow-y: auto;
+      background: var(--vino-oscuro);
+      border-radius: 8px;
+      padding: 6px;
+      margin-top: 8px;
+    }
+    .item-prod {
+      padding: 10px;
+      border-bottom: 1px solid rgba(243, 198, 204, 0.15);
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+    .item-prod:hover { background: var(--vino-boton); border-radius: 6px; }
+    .preview-fotos {
+      font-size: 0.85rem;
+      color: var(--rosa-suave);
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+    #estado {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: var(--rosa-suave);
+      text-align: center;
+    }
+    .oculto { display: none; }
+  </style>
+</head>
+<body>
+  <div class="contenedor">
+    <!-- PANTALLA DE LOGIN -->
+    <div id="vista-login" class="card" style="text-align:center; padding: 36px 20px;">
+      <h1>Pinkeli Store · Admin</h1>
+      <p style="color: var(--rosa-suave); font-size: 0.95rem;">
+        Inicia sesión con una cuenta autorizada para gestionar el inventario.
+      </p>
+      <button class="btn-crema" onclick="iniciarSesion()">Conectar con Google</button>
+    </div>
+
+    <!-- PANEL PRINCIPAL -->
+    <div id="vista-app" class="oculto">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h1>Inventario Pinkeli</h1>
+          <button class="btn-secundario" style="width:auto; padding:6px 12px; margin:0; font-size:0.85rem;" onclick="modoCrear()">+ Nueva</button>
+        </div>
+        <input type="text" id="buscar" placeholder="Buscar por código o nombre..." oninput="filtrarLista()" />
+        <div id="lista" class="lista-productos"></div>
+      </div>
+
+      <div class="card">
+        <h2 id="titulo-form">Nueva Prenda</h2>
+
+        <div class="fila-2">
+          <div>
+            <label>Código</label>
+            <input type="text" id="codigo" />
+          </div>
+          <div>
+            <label>Categoría</label>
+            <select id="categoria">
+              <option>Blusas</option>
+              <option>Body</option>
+              <option>Conjunto</option>
+              <option>Top</option>
+              <option>Vestidos</option>
+              <option>Faldas</option>
+              <option>Shorts</option>
+            </select>
+          </div>
+        </div>
+
+        <label>Nombre de la prenda</label>
+        <input type="text" id="nombre" placeholder="Ej: Blusa de Vuelos" />
+
+        <div class="fila-2">
+          <div>
+            <label>Color</label>
+            <input type="text" id="color" placeholder="Ej: Vino / Blanco" />
+          </div>
+          <div>
+            <label>Talla(s)</label>
+            <input type="text" id="talla" placeholder="Ej: S o S, M" />
+          </div>
+        </div>
+
+        <div class="fila-2">
+          <div>
+            <label>Precio (C$)</label>
+            <input type="number" id="precio" inputmode="decimal" />
+          </div>
+          <div>
+            <label>Stock</label>
+            <input type="number" id="stock" inputmode="numeric" value="1" />
+          </div>
+        </div>
+
+        <label class="chk-row">
+          <input type="checkbox" id="nuevo" checked />
+          Marcar como "Nuevo" en el catálogo
+        </label>
+
+        <label>Fotos (se renombran IMG_001, IMG_002... en el orden elegido)</label>
+        <input type="file" id="fotos" accept="image/*" multiple onchange="mostrarPreviewFotos()" />
+        <div id="preview-fotos" class="preview-fotos">Ninguna foto seleccionada.</div>
+
+        <div id="estado">Listo.</div>
+        <button id="btn-guardar" class="btn-crema" onclick="guardarProducto()">Guardar y Subir a Pinkeli</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ================= CONFIGURACIÓN =================
+    const CLIENT_ID = "656240257687-qoekk7h2oqft4b05vm2amt2sm156o9rh.apps.googleusercontent.com";
+    const CARPETA_RAIZ_ID = "1jA5dg-GN4GvZGhL1xDcnF37RWDh-iWlJ";
+    const SHEET_ID = "1mmWdA-AieFx2Ok1vbgYBLnBoUjOVJrVgys1LZox29nY";
+    const NOMBRE_HOJA = "Inventario";
+    const API_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbxHPhwBEuHeqWYd28lTYFX0V0LSZdGUcYwng4EmMo0khvMiBKC30gDY_4Ge12dP00-Ggw/exec";
+    const SCOPES = "https://www.googleapis.com/auth/drive https://www.googleapis.com/auth/spreadsheets";
+
+    let accessToken = null;
+    let tokenClient = null;
+    let productos = [];
+    let productoEditando = null;
+
+    window.onload = () => {
+      tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: CLIENT_ID,
+        scope: SCOPES,
+        callback: async (resp) => {
+          if (resp.error) {
+            alert("Error al iniciar sesión: " + resp.error);
+            return;
+          }
+          accessToken = resp.access_token;
+          document.getElementById("vista-login").classList.add("oculto");
+          document.getElementById("vista-app").classList.remove("oculto");
+          await cargarInventario();
+        },
+      });
+    };
+
+    function iniciarSesion() {
+      tokenClient.requestAccessToken({ prompt: "consent" });
+    }
+
+    async function apiGoogle(url, opciones = {}) {
+      const headers = Object.assign(
+        { Authorization: `Bearer ${accessToken}` },
+        opciones.headers || {}
+      );
+      const res = await fetch(url, { ...opciones, headers });
+      if (!res.ok) {
+        const err = await res.text();
+        throw new Error(`Error Google (${res.status}): ${err}`);
+      }
+      return res.json();
+    }
+
+    async function cargarInventario() {
+      setEstado("Cargando inventario...");
+      const url = `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${NOMBRE_HOJA}!A2:I`;
+      const data = await apiGoogle(url);
+      const filas = data.values || [];
+
+      productos = filas.map((f, idx) => ({
+        fila: idx + 2,
+        codigo: (f[0] || "").trim().toUpperCase(),
+        nombre: (f[1] || "").trim(),
+        categoria: (f[2] || "").trim(),
+        color: (f[3] || "").trim(),
+        talla: (f[4] || "").trim(),
+        precio: (f[5] || "").trim(),
+        stock: (f[6] || "").trim(),
+        portada: (f[7] || "").trim(),
+        nuevo: String(f[8] || "").trim().toUpperCase() === "TRUE",
+      }));
+
+      filtrarLista();
+      if (!productoEditando) modoCrear();
+      setEstado(`Conectado · ${productos.length} prendas.`);
+    }
+
+    function siguienteCodigo() {
+      const nums = productos
+        .map((p) => (p.codigo.startsWith("PK-") ? parseInt(p.codigo.split("-")[1], 10) : 0))
+        .filter((n) => !isNaN(n));
+      const sig = (nums.length ? Math.max(...nums) : 0) + 1;
+      return `PK-${String(sig).padStart(3, "0")}`;
+    }
+
+    function filtrarLista() {
+      const q = document.getElementById("buscar").value.trim().toLowerCase();
+      const cont = document.getElementById("lista");
+      cont.innerHTML = "";
+      productos
+        .filter((p) => !q || p.codigo.toLowerCase().includes(q) || p.nombre.toLowerCase().includes(q))
+        .forEach((p) => {
+          const div = document.createElement("div");
+          div.className = "item-prod";
+          div.textContent = `${p.codigo} · ${p.nombre} (Stock: ${p.stock})`;
+          div.onclick = () => modoEditar(p);
+          cont.appendChild(div);
+        });
+    }
+
+    function modoCrear() {
+      productoEditando = null;
+      const sig = siguienteCodigo();
+      document.getElementById("titulo-form").textContent = `Nueva Prenda (${sig})`;
+      document.getElementById("codigo").value = sig;
+      document.getElementById("categoria").value = "Blusas";
+      document.getElementById("nombre").value = "";
+      document.getElementById("color").value = "";
+      document.getElementById("talla").value = "";
+      document.getElementById("precio").value = "";
+      document.getElementById("stock").value = "1";
+      document.getElementById("nuevo").checked = true;
+      document.getElementById("fotos").value = "";
+      document.getElementById("preview-fotos").textContent = "Ninguna foto seleccionada.";
+    }
+
+    function modoEditar(p) {
+      productoEditando = p;
+      document.getElementById("titulo-form").textContent = `Editando ${p.codigo}`;
+      document.getElementById("codigo").value = p.codigo;
+      document.getElementById("categoria").value = p.categoria || "Blusas";
+      document.getElementById("nombre").value = p.nombre;
+      document.getElementById("color").value = p.color;
+      document.getElementById("talla").value = p.talla;
+      document.getElementById("precio").value = p.precio;
+      document.getElementById("stock").value = p.stock;
+      document.getElementById("nuevo").checked = p.nuevo;
+      document.getElementById("fotos").value = "";
+      document.getElementById("preview-fotos").textContent = "Opcional: agrega más fotos a esta prenda.";
+    }
+
+    function mostrarPreviewFotos() {
+      const files = Array.from(document.getElementById("fotos").files);
+      if (!files.length) {
+        document.getElementById("preview-fotos").textContent = "Ninguna foto seleccionada.";
+        return;
+      }
+      document.getElementById("preview-fotos").innerHTML = files
+        .map((f, i) => `IMG_${String(i + 1).padStart(3, "0")}.jpg ← ${f.name}`)
+        .join("<br>");
+    }
+
+    // Comprime imagen en el navegador del celular a máx 1400px JPEG 88%
+    function comprimirImagen(file) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1400;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+          canvas.toBlob((blob) => resolve(blob), "image/jpeg", 0.88);
+        };
+        img.src = URL.createObjectURL(file);
+      });
+    }
+
+    async function obtenerOCrearCarpeta(codigo) {
+      const q = encodeURIComponent(
+        `name = '${codigo}' and '${CARPETA_RAIZ_ID}' in parents and mimeType = 'application/vnd.google-apps.folder' and trashed = false`
+      );
+      const res = await apiGoogle(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`);
+      if (res.files && res.files.length) return res.files[0].id;
+
+      const creada = await apiGoogle("https://www.googleapis.com/drive/v3/files?fields=id", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: codigo,
+          mimeType: "application/vnd.google-apps.folder",
+          parents: [CARPETA_RAIZ_ID],
+        }),
+      });
+      return creada.id;
+    }
+
+    async function listarFotosCarpeta(folderId) {
+      const q = encodeURIComponent(`'${folderId}' in parents and trashed = false and mimeType contains 'image/'`);
+      const res = await apiGoogle(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`);
+      return res.files || [];
+    }
+
+    async function subirImagenes(folderId, files, empezarEn) {
+      const urls = [];
+      for (let i = 0; i < files.length; i++) {
+        const num = empezarEn + i;
+        const nombreDestino = `IMG_${String(num).padStart(3, "0")}.jpg`;
+        setEstado(`Optimizando y subiendo ${nombreDestino}...`);
+
+        const blob = await comprimirImagen(files[i]);
+        const metadata = { name: nombreDestino, parents: [folderId] };
+        const form = new FormData();
+        form.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }));
+        form.append("file", blob);
+
+        const subida = await apiGoogle(
+          "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id",
+          { method: "POST", body: form }
+        );
+
+        await apiGoogle(`https://www.googleapis.com/drive/v3/files/${subida.id}/permissions`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type: "anyone", role: "reader" }),
+        });
+
+        urls.push(`https://lh3.googleusercontent.com/d/${subida.id}=w1000`);
+      }
+      return urls;
+    }
+
+    async function guardarProducto() {
+      const codigo = document.getElementById("codigo").value.trim().toUpperCase();
+      const nombre = document.getElementById("nombre").value.trim();
+      const categoria = document.getElementById("categoria").value.trim();
+      const color = document.getElementById("color").value.trim();
+      const talla = document.getElementById("talla").value.trim().toUpperCase();
+      const precio = document.getElementById("precio").value.trim();
+      const stock = document.getElementById("stock").value.trim();
+      const nuevo = document.getElementById("nuevo").checked;
+      const files = Array.from(document.getElementById("fotos").files);
+
+      if (!codigo || !nombre || !precio || !stock) {
+        alert("Código, nombre, precio y stock son obligatorios.");
+        return;
+      }
+      if (!productoEditando && !files.length) {
+        alert("Selecciona al menos 1 foto para la nueva prenda.");
+        return;
+      }
+
+      const btn = document.getElementById("btn-guardar");
+      btn.disabled = true;
+      btn.textContent = "Subiendo...";
+
+      try {
+        setEstado("Preparando carpeta en Drive...");
+        const folderId = await obtenerOCrearCarpeta(codigo);
+        let portada = productoEditando ? productoEditando.portada : "";
+
+        if (files.length) {
+          const existentes = await listarFotosCarpeta(folderId);
+          const urls = await subirImagenes(folderId, files, existentes.length + 1);
+          if (!portada && urls.length) portada = urls[0];
+        }
+
+        const fila = [codigo, nombre, categoria, color, talla, parseFloat(precio), parseInt(stock, 10), portada, nuevo];
+        setEstado("Guardando en Google Sheets...");
+
+        if (productoEditando) {
+          await apiGoogle(
+            `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${NOMBRE_HOJA}!A${productoEditando.fila}:I${productoEditando.fila}?valueInputOption=USER_ENTERED`,
+            {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ values: [fila] }),
+            }
+          );
+        } else {
+          await apiGoogle(
+            `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${NOMBRE_HOJA}!A:I:append?valueInputOption=USER_ENTERED`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ values: [fila] }),
+            }
+          );
+        }
+
+        setEstado("Sincronizando catálogo público...");
+        await fetch(`${API_APPS_SCRIPT}?accion=sincronizar`).catch(() => {});
+
+        productoEditando = null;
+        await cargarInventario();
+        alert("¡Prenda guardada y publicada!");
+      } catch (err) {
+        alert(err.message);
+        setEstado("Error al guardar.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Guardar y Subir a Pinkeli";
+      }
+    }
+
+    function setEstado(msg) {
+      document.getElementById("estado").textContent = msg;
+    }
+  </script>
+</body>
+</html>

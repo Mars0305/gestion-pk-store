@@ -1,0 +1,16 @@
+# Archivos sensibles locales (por si trabajas en la misma carpeta)
+credenciales.json
+oauth_client.json
+token.json
+.env
+
+# Entornos y sistema
+venv/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+
+# Editores
+.vscode/
+.idea/
