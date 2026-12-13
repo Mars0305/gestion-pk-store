@@ -14,6 +14,7 @@
       --rojo-peligro: #a81c24;
       --crema: #fff9f5;
       --rosa-suave: #f3c6cc;
+      --dorado-drop: #ffd166;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
@@ -45,7 +46,7 @@
     }
     .fila-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-    /* Selector de tallas con checkboxes */
+    /* Selector de tallas con checkboxes (sincronizado con el catálogo: XXS a XL + Única) */
     .tallas-grid {
       display: flex;
       flex-wrap: wrap;
@@ -82,11 +83,11 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      margin-top: 14px;
-      font-size: 0.95rem;
+      margin-top: 12px;
+      font-size: 0.92rem;
       cursor: pointer;
     }
-    .chk-row input { width: 20px; height: 20px; accent-color: var(--vino-boton); }
+    .chk-row input { width: 18px; height: 18px; accent-color: var(--vino-boton); }
 
     button {
       width: 100%;
@@ -104,12 +105,12 @@
     .btn-secundario { background: transparent; border: 1px solid var(--rosa-suave); color: var(--rosa-suave); }
 
     .lista-productos {
-      max-height: 250px;
+      max-height: 260px;
       overflow-y: auto;
       background: var(--vino-oscuro);
       border-radius: 8px;
       padding: 6px;
-      margin-top: 8px;
+      margin-top: 10px;
     }
     .item-prod {
       display: flex;
@@ -118,13 +119,21 @@
       gap: 8px;
       padding: 8px 10px;
       border-bottom: 1px solid rgba(243, 198, 204, 0.15);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
     .item-prod:hover { background: rgba(117, 22, 29, 0.45); border-radius: 6px; }
     .item-texto {
       flex: 1;
       cursor: pointer;
       padding: 4px 0;
+      line-height: 1.35;
+    }
+    .tag-drop {
+      display: inline-block;
+      color: var(--dorado-drop);
+      font-weight: 700;
+      font-size: 0.8rem;
+      margin-left: 4px;
     }
     .btn-mini-borrar {
       width: auto;
@@ -136,7 +145,7 @@
       color: var(--crema);
     }
 
-    /* Galería de fotos existentes */
+    /* Galería de fotos actuales al editar */
     .galeria-actual {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
@@ -206,11 +215,15 @@
     <!-- PANEL PRINCIPAL -->
     <div id="vista-app" class="oculto">
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h1>Inventario Pinkeli</h1>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h1 style="margin:0;">Inventario Pinkeli</h1>
           <button class="btn-secundario" style="width:auto; padding:6px 12px; margin:0; font-size:0.85rem;" onclick="modoCrear()">+ Nueva</button>
         </div>
         <input type="text" id="buscar" placeholder="Buscar por código o nombre..." oninput="filtrarLista()" />
+        <label class="chk-row" style="margin-top:8px;">
+          <input type="checkbox" id="filtro-solo-drop" onchange="filtrarLista()" />
+          Mostrar solo prendas marcadas como (drop nuevo)
+        </label>
         <div id="lista" class="lista-productos"></div>
       </div>
 
@@ -244,6 +257,7 @@
 
         <label>Talla(s) disponibles</label>
         <div class="tallas-grid" id="contenedor-tallas">
+          <label class="talla-pill"><input type="checkbox" value="XXS" /> XXS</label>
           <label class="talla-pill"><input type="checkbox" value="XS" /> XS</label>
           <label class="talla-pill"><input type="checkbox" value="S" /> S</label>
           <label class="talla-pill"><input type="checkbox" value="M" /> M</label>
@@ -265,12 +279,12 @@
 
         <label class="chk-row">
           <input type="checkbox" id="nuevo" checked />
-          Marcar como "Nuevo" en el catálogo
+          Marcar como "Nuevo" (drop nuevo) en el catálogo
         </label>
 
         <!-- GALERÍA DE FOTOS ACTUALES (SOLO AL EDITAR) -->
         <div id="seccion-galeria-actual" class="oculto">
-          <label>Fotos actuales en Drive (toca eliminar si subiste alguna por error)</label>
+          <label>Fotos actuales en Drive (toca borrar si subiste alguna por error)</label>
           <div id="galeria-actual" class="galeria-actual"></div>
         </div>
 
@@ -287,7 +301,7 @@
 
   <script>
     // ================= CONFIGURACIÓN =================
-    const CLIENT_ID = "PEGA_AQUI_TU_CLIENT_ID_WEB.apps.googleusercontent.com";
+    const CLIENT_ID = "656240257687-qoekk7h2oqft4b05vm2amt2sm156o9rh.apps.googleusercontent.com";
     const CARPETA_RAIZ_ID = "1jA5dg-GN4GvZGhL1xDcnF37RWDh-iWlJ";
     const SHEET_ID = "1mmWdA-AieFx2Ok1vbgYBLnBoUjOVJrVgys1LZox29nY";
     const NOMBRE_HOJA = "Inventario";
@@ -363,7 +377,8 @@
 
       filtrarLista();
       if (!productoEditando) modoCrear();
-      setEstado(`Conectado · ${productos.length} prendas.`);
+      const totalDrops = productos.filter((p) => p.nuevo).length;
+      setEstado(`Conectado · ${productos.length} prendas (${totalDrops} en drop nuevo).`);
     }
 
     function siguienteCodigo() {
@@ -376,17 +391,24 @@
 
     function filtrarLista() {
       const q = document.getElementById("buscar").value.trim().toLowerCase();
+      const soloDrop = document.getElementById("filtro-solo-drop").checked;
       const cont = document.getElementById("lista");
       cont.innerHTML = "";
+
       productos
-        .filter((p) => !q || p.codigo.toLowerCase().includes(q) || p.nombre.toLowerCase().includes(q))
+        .filter((p) => {
+          const coincideTexto = !q || p.codigo.toLowerCase().includes(q) || p.nombre.toLowerCase().includes(q);
+          const coincideDrop = !soloDrop || p.nuevo;
+          return coincideTexto && coincideDrop;
+        })
         .forEach((p) => {
           const div = document.createElement("div");
           div.className = "item-prod";
 
           const span = document.createElement("div");
           span.className = "item-texto";
-          span.textContent = `${p.codigo} · ${p.nombre} [${p.talla || "S/T"}] (Stock: ${p.stock})`;
+          span.innerHTML = `${p.codigo} · ${p.nombre} [${p.talla || "S/T"}] (Stock: ${p.stock})` +
+            (p.nuevo ? ` <span class="tag-drop">(drop nuevo)</span>` : "");
           span.onclick = () => modoEditar(p);
 
           const btnDel = document.createElement("button");
@@ -518,7 +540,6 @@
           body: JSON.stringify({ trashed: true }),
         });
 
-        // Verificar si se borró la portada actual para actualizar columna H con la siguiente foto
         const restantes = fotosActualesDrive.filter((item) => item.id !== foto.id);
         const nuevaPortada = restantes.length ? `https://lh3.googleusercontent.com/d/${restantes[0].id}=w1000` : "";
 
@@ -551,9 +572,14 @@
         document.getElementById("preview-fotos").textContent = "Ninguna foto nueva seleccionada.";
         return;
       }
-      const inicio = fotosActualesDrive.length + 1;
+      const maxNum = fotosActualesDrive.reduce((max, item) => {
+        const match = item.name.match(/IMG_(\d+)/i);
+        const n = match ? parseInt(match[1], 10) : 0;
+        return n > max ? n : max;
+      }, 0);
+
       document.getElementById("preview-fotos").innerHTML = files
-        .map((f, i) => `IMG_${String(inicio + i).padStart(3, "0")}.jpg ← ${f.name}`)
+        .map((f, i) => `IMG_${String(maxNum + i + 1).padStart(3, "0")}.jpg ← ${f.name}`)
         .join("<br>");
     }
 
@@ -676,7 +702,6 @@
 
         if (files.length) {
           const existentes = await listarFotosCarpeta(folderId);
-          // Calcular el número más alto actual en la carpeta para evitar nombres repetidos tras borrar
           const maxNum = existentes.reduce((max, item) => {
             const match = item.name.match(/IMG_(\d+)/i);
             const n = match ? parseInt(match[1], 10) : 0;
