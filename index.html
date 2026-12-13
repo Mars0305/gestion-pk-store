@@ -11,6 +11,7 @@
       --vino-card: #460a0e;
       --vino-boton: #75161d;
       --vino-hover: #961e27;
+      --rojo-peligro: #a81c24;
       --crema: #fff9f5;
       --rosa-suave: #f3c6cc;
     }
@@ -32,8 +33,8 @@
     h1, h2 { margin: 0 0 12px; color: var(--rosa-suave); }
     h1 { font-size: 1.4rem; }
     h2 { font-size: 1.15rem; }
-    label { display: block; font-size: 0.85rem; margin: 10px 0 4px; color: var(--crema); }
-    input, select {
+    label { display: block; font-size: 0.85rem; margin: 12px 0 4px; color: var(--crema); }
+    input[type="text"], input[type="number"], input[type="file"], select {
       width: 100%;
       padding: 11px 12px;
       border-radius: 8px;
@@ -43,14 +44,50 @@
       font-size: 1rem;
     }
     .fila-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* Selector de tallas con checkboxes */
+    .tallas-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .talla-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--rosa-suave);
+      background: var(--vino-oscuro);
+      color: var(--crema);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      margin: 0;
+    }
+    .talla-pill input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--vino-boton);
+      margin: 0;
+    }
+    .talla-pill:has(input:checked) {
+      background: var(--vino-boton);
+      border-color: var(--crema);
+    }
+
     .chk-row {
       display: flex;
       align-items: center;
       gap: 10px;
       margin-top: 14px;
       font-size: 0.95rem;
+      cursor: pointer;
     }
     .chk-row input { width: 20px; height: 20px; accent-color: var(--vino-boton); }
+
     button {
       width: 100%;
       padding: 13px;
@@ -62,11 +99,12 @@
       margin-top: 12px;
     }
     .btn-crema { background: var(--crema); color: var(--vino-oscuro); }
-    .btn-crema:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-vino { background: var(--vino-boton); color: var(--crema); }
+    .btn-crema:disabled, .btn-peligro:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-peligro { background: var(--rojo-peligro); color: var(--crema); border: 1px solid rgba(255,255,255,0.2); }
     .btn-secundario { background: transparent; border: 1px solid var(--rosa-suave); color: var(--rosa-suave); }
+
     .lista-productos {
-      max-height: 240px;
+      max-height: 250px;
       overflow-y: auto;
       background: var(--vino-oscuro);
       border-radius: 8px;
@@ -74,12 +112,71 @@
       margin-top: 8px;
     }
     .item-prod {
-      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
       border-bottom: 1px solid rgba(243, 198, 204, 0.15);
-      cursor: pointer;
       font-size: 0.92rem;
     }
-    .item-prod:hover { background: var(--vino-boton); border-radius: 6px; }
+    .item-prod:hover { background: rgba(117, 22, 29, 0.45); border-radius: 6px; }
+    .item-texto {
+      flex: 1;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    .btn-mini-borrar {
+      width: auto;
+      margin: 0;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      border-radius: 6px;
+      background: var(--rojo-peligro);
+      color: var(--crema);
+    }
+
+    /* Galería de fotos existentes */
+    .galeria-actual {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+      background: var(--vino-oscuro);
+      padding: 10px;
+      border-radius: 8px;
+    }
+    .foto-card {
+      position: relative;
+      background: var(--vino-card);
+      border-radius: 8px;
+      padding: 6px;
+      text-align: center;
+      border: 1px solid rgba(243, 198, 204, 0.25);
+    }
+    .foto-card img {
+      width: 100%;
+      height: 110px;
+      object-fit: cover;
+      border-radius: 6px;
+      display: block;
+    }
+    .foto-card span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--rosa-suave);
+      margin: 4px 0;
+    }
+    .btn-borrar-foto {
+      width: 100%;
+      margin: 0;
+      padding: 5px;
+      font-size: 0.75rem;
+      border-radius: 5px;
+      background: var(--rojo-peligro);
+      color: var(--crema);
+    }
+
     .preview-fotos {
       font-size: 0.85rem;
       color: var(--rosa-suave);
@@ -142,15 +239,17 @@
         <label>Nombre de la prenda</label>
         <input type="text" id="nombre" placeholder="Ej: Blusa de Vuelos" />
 
-        <div class="fila-2">
-          <div>
-            <label>Color</label>
-            <input type="text" id="color" placeholder="Ej: Vino / Blanco" />
-          </div>
-          <div>
-            <label>Talla(s)</label>
-            <input type="text" id="talla" placeholder="Ej: S o S, M" />
-          </div>
+        <label>Color</label>
+        <input type="text" id="color" placeholder="Ej: Vino / Blanco" />
+
+        <label>Talla(s) disponibles</label>
+        <div class="tallas-grid" id="contenedor-tallas">
+          <label class="talla-pill"><input type="checkbox" value="XS" /> XS</label>
+          <label class="talla-pill"><input type="checkbox" value="S" /> S</label>
+          <label class="talla-pill"><input type="checkbox" value="M" /> M</label>
+          <label class="talla-pill"><input type="checkbox" value="L" /> L</label>
+          <label class="talla-pill"><input type="checkbox" value="XL" /> XL</label>
+          <label class="talla-pill"><input type="checkbox" value="Única" /> Única</label>
         </div>
 
         <div class="fila-2">
@@ -169,19 +268,26 @@
           Marcar como "Nuevo" en el catálogo
         </label>
 
-        <label>Fotos (se renombran IMG_001, IMG_002... en el orden elegido)</label>
+        <!-- GALERÍA DE FOTOS ACTUALES (SOLO AL EDITAR) -->
+        <div id="seccion-galeria-actual" class="oculto">
+          <label>Fotos actuales en Drive (toca eliminar si subiste alguna por error)</label>
+          <div id="galeria-actual" class="galeria-actual"></div>
+        </div>
+
+        <label>Agregar fotos nuevas (se renombran IMG_001, IMG_002... en el orden elegido)</label>
         <input type="file" id="fotos" accept="image/*" multiple onchange="mostrarPreviewFotos()" />
-        <div id="preview-fotos" class="preview-fotos">Ninguna foto seleccionada.</div>
+        <div id="preview-fotos" class="preview-fotos">Ninguna foto nueva seleccionada.</div>
 
         <div id="estado">Listo.</div>
         <button id="btn-guardar" class="btn-crema" onclick="guardarProducto()">Guardar y Subir a Pinkeli</button>
+        <button id="btn-eliminar" class="btn-peligro oculto" onclick="eliminarProductoActual()">Eliminar Prenda</button>
       </div>
     </div>
   </div>
 
   <script>
     // ================= CONFIGURACIÓN =================
-    const CLIENT_ID = "656240257687-qoekk7h2oqft4b05vm2amt2sm156o9rh.apps.googleusercontent.com";
+    const CLIENT_ID = "PEGA_AQUI_TU_CLIENT_ID_WEB.apps.googleusercontent.com";
     const CARPETA_RAIZ_ID = "1jA5dg-GN4GvZGhL1xDcnF37RWDh-iWlJ";
     const SHEET_ID = "1mmWdA-AieFx2Ok1vbgYBLnBoUjOVJrVgys1LZox29nY";
     const NOMBRE_HOJA = "Inventario";
@@ -192,6 +298,8 @@
     let tokenClient = null;
     let productos = [];
     let productoEditando = null;
+    let sheetGid = null;
+    let fotosActualesDrive = [];
 
     window.onload = () => {
       tokenClient = google.accounts.oauth2.initTokenClient({
@@ -205,6 +313,7 @@
           accessToken = resp.access_token;
           document.getElementById("vista-login").classList.add("oculto");
           document.getElementById("vista-app").classList.remove("oculto");
+          await obtenerSheetGid();
           await cargarInventario();
         },
       });
@@ -225,6 +334,12 @@
         throw new Error(`Error Google (${res.status}): ${err}`);
       }
       return res.json();
+    }
+
+    async function obtenerSheetGid() {
+      const meta = await apiGoogle(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}?fields=sheets.properties`);
+      const hoja = (meta.sheets || []).find((s) => s.properties.title === NOMBRE_HOJA);
+      sheetGid = hoja ? hoja.properties.sheetId : 0;
     }
 
     async function cargarInventario() {
@@ -268,55 +383,180 @@
         .forEach((p) => {
           const div = document.createElement("div");
           div.className = "item-prod";
-          div.textContent = `${p.codigo} · ${p.nombre} (Stock: ${p.stock})`;
-          div.onclick = () => modoEditar(p);
+
+          const span = document.createElement("div");
+          span.className = "item-texto";
+          span.textContent = `${p.codigo} · ${p.nombre} [${p.talla || "S/T"}] (Stock: ${p.stock})`;
+          span.onclick = () => modoEditar(p);
+
+          const btnDel = document.createElement("button");
+          btnDel.className = "btn-mini-borrar";
+          btnDel.textContent = "Eliminar";
+          btnDel.onclick = (e) => {
+            e.stopPropagation();
+            eliminarProducto(p);
+          };
+
+          div.appendChild(span);
+          div.appendChild(btnDel);
           cont.appendChild(div);
         });
     }
 
+    function setTallasSeleccionadas(tallaStr) {
+      const seleccionadas = (tallaStr || "")
+        .split(",")
+        .map((t) => t.trim().toUpperCase())
+        .filter(Boolean);
+
+      document.querySelectorAll('#contenedor-tallas input[type="checkbox"]').forEach((chk) => {
+        chk.checked = seleccionadas.includes(chk.value.toUpperCase());
+      });
+    }
+
+    function getTallasSeleccionadas() {
+      const marcadas = Array.from(document.querySelectorAll('#contenedor-tallas input[type="checkbox"]:checked'))
+        .map((chk) => chk.value);
+      return marcadas.join(", ");
+    }
+
     function modoCrear() {
       productoEditando = null;
+      fotosActualesDrive = [];
       const sig = siguienteCodigo();
       document.getElementById("titulo-form").textContent = `Nueva Prenda (${sig})`;
       document.getElementById("codigo").value = sig;
       document.getElementById("categoria").value = "Blusas";
       document.getElementById("nombre").value = "";
       document.getElementById("color").value = "";
-      document.getElementById("talla").value = "";
+      setTallasSeleccionadas("");
       document.getElementById("precio").value = "";
       document.getElementById("stock").value = "1";
       document.getElementById("nuevo").checked = true;
       document.getElementById("fotos").value = "";
-      document.getElementById("preview-fotos").textContent = "Ninguna foto seleccionada.";
+      document.getElementById("preview-fotos").textContent = "Ninguna foto nueva seleccionada.";
+      document.getElementById("btn-eliminar").classList.add("oculto");
+      document.getElementById("seccion-galeria-actual").classList.add("oculto");
+      document.getElementById("galeria-actual").innerHTML = "";
     }
 
-    function modoEditar(p) {
+    async function modoEditar(p) {
       productoEditando = p;
       document.getElementById("titulo-form").textContent = `Editando ${p.codigo}`;
       document.getElementById("codigo").value = p.codigo;
       document.getElementById("categoria").value = p.categoria || "Blusas";
       document.getElementById("nombre").value = p.nombre;
       document.getElementById("color").value = p.color;
-      document.getElementById("talla").value = p.talla;
+      setTallasSeleccionadas(p.talla);
       document.getElementById("precio").value = p.precio;
       document.getElementById("stock").value = p.stock;
       document.getElementById("nuevo").checked = p.nuevo;
       document.getElementById("fotos").value = "";
       document.getElementById("preview-fotos").textContent = "Opcional: agrega más fotos a esta prenda.";
+      document.getElementById("btn-eliminar").classList.remove("oculto");
+
+      await cargarGaleriaActual(p);
+    }
+
+    async function cargarGaleriaActual(p) {
+      const seccion = document.getElementById("seccion-galeria-actual");
+      const cont = document.getElementById("galeria-actual");
+      seccion.classList.remove("oculto");
+      cont.innerHTML = "<span style='font-size:0.85rem; color:var(--rosa-suave);'>Cargando fotos...</span>";
+
+      try {
+        const folderId = await buscarCarpeta(p.codigo);
+        if (!folderId) {
+          fotosActualesDrive = [];
+          cont.innerHTML = "<span style='font-size:0.85rem;'>No se encontró carpeta en Drive.</span>";
+          return;
+        }
+        fotosActualesDrive = await listarFotosCarpeta(folderId);
+        fotosActualesDrive.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+
+        if (!fotosActualesDrive.length) {
+          cont.innerHTML = "<span style='font-size:0.85rem;'>Sin fotos en Drive.</span>";
+          return;
+        }
+
+        cont.innerHTML = "";
+        fotosActualesDrive.forEach((f) => {
+          const card = document.createElement("div");
+          card.className = "foto-card";
+
+          const img = document.createElement("img");
+          img.src = `https://lh3.googleusercontent.com/d/${f.id}=w400`;
+          img.alt = f.name;
+
+          const lbl = document.createElement("span");
+          lbl.textContent = f.name;
+
+          const btn = document.createElement("button");
+          btn.className = "btn-borrar-foto";
+          btn.textContent = "Borrar foto";
+          btn.onclick = () => eliminarFotoIndividual(p, f);
+
+          card.appendChild(img);
+          card.appendChild(lbl);
+          card.appendChild(btn);
+          cont.appendChild(card);
+        });
+      } catch (err) {
+        cont.innerHTML = `<span style='font-size:0.85rem;'>Error cargando galería: ${err.message}</span>`;
+      }
+    }
+
+    async function eliminarFotoIndividual(p, foto) {
+      const ok = confirm(`¿Eliminar la foto "${foto.name}" de ${p.codigo}?`);
+      if (!ok) return;
+
+      try {
+        setEstado(`Eliminando ${foto.name}...`);
+        await apiGoogle(`https://www.googleapis.com/drive/v3/files/${foto.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ trashed: true }),
+        });
+
+        // Verificar si se borró la portada actual para actualizar columna H con la siguiente foto
+        const restantes = fotosActualesDrive.filter((item) => item.id !== foto.id);
+        const nuevaPortada = restantes.length ? `https://lh3.googleusercontent.com/d/${restantes[0].id}=w1000` : "";
+
+        if (p.portada.includes(foto.id) || !p.portada) {
+          p.portada = nuevaPortada;
+          await apiGoogle(
+            `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${NOMBRE_HOJA}!H${p.fila}?valueInputOption=USER_ENTERED`,
+            {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ values: [[nuevaPortada]] }),
+            }
+          );
+        }
+
+        setEstado("Sincronizando catálogo público...");
+        await fetch(`${API_APPS_SCRIPT}?accion=sincronizar`).catch(() => {});
+
+        await cargarGaleriaActual(p);
+        setEstado(`Foto ${foto.name} eliminada.`);
+      } catch (err) {
+        alert("Error al borrar foto: " + err.message);
+        setEstado("Error al borrar foto.");
+      }
     }
 
     function mostrarPreviewFotos() {
       const files = Array.from(document.getElementById("fotos").files);
       if (!files.length) {
-        document.getElementById("preview-fotos").textContent = "Ninguna foto seleccionada.";
+        document.getElementById("preview-fotos").textContent = "Ninguna foto nueva seleccionada.";
         return;
       }
+      const inicio = fotosActualesDrive.length + 1;
       document.getElementById("preview-fotos").innerHTML = files
-        .map((f, i) => `IMG_${String(i + 1).padStart(3, "0")}.jpg ← ${f.name}`)
+        .map((f, i) => `IMG_${String(inicio + i).padStart(3, "0")}.jpg ← ${f.name}`)
         .join("<br>");
     }
 
-    // Comprime imagen en el navegador del celular a máx 1400px JPEG 88%
     function comprimirImagen(file) {
       return new Promise((resolve) => {
         const img = new Image();
@@ -342,12 +582,17 @@
       });
     }
 
-    async function obtenerOCrearCarpeta(codigo) {
+    async function buscarCarpeta(codigo) {
       const q = encodeURIComponent(
         `name = '${codigo}' and '${CARPETA_RAIZ_ID}' in parents and mimeType = 'application/vnd.google-apps.folder' and trashed = false`
       );
       const res = await apiGoogle(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`);
-      if (res.files && res.files.length) return res.files[0].id;
+      return res.files && res.files.length ? res.files[0].id : null;
+    }
+
+    async function obtenerOCrearCarpeta(codigo) {
+      const existente = await buscarCarpeta(codigo);
+      if (existente) return existente;
 
       const creada = await apiGoogle("https://www.googleapis.com/drive/v3/files?fields=id", {
         method: "POST",
@@ -401,7 +646,7 @@
       const nombre = document.getElementById("nombre").value.trim();
       const categoria = document.getElementById("categoria").value.trim();
       const color = document.getElementById("color").value.trim();
-      const talla = document.getElementById("talla").value.trim().toUpperCase();
+      const talla = getTallasSeleccionadas();
       const precio = document.getElementById("precio").value.trim();
       const stock = document.getElementById("stock").value.trim();
       const nuevo = document.getElementById("nuevo").checked;
@@ -409,6 +654,10 @@
 
       if (!codigo || !nombre || !precio || !stock) {
         alert("Código, nombre, precio y stock son obligatorios.");
+        return;
+      }
+      if (!talla) {
+        alert("Selecciona al menos una talla.");
         return;
       }
       if (!productoEditando && !files.length) {
@@ -427,7 +676,14 @@
 
         if (files.length) {
           const existentes = await listarFotosCarpeta(folderId);
-          const urls = await subirImagenes(folderId, files, existentes.length + 1);
+          // Calcular el número más alto actual en la carpeta para evitar nombres repetidos tras borrar
+          const maxNum = existentes.reduce((max, item) => {
+            const match = item.name.match(/IMG_(\d+)/i);
+            const n = match ? parseInt(match[1], 10) : 0;
+            return n > max ? n : max;
+          }, 0);
+
+          const urls = await subirImagenes(folderId, files, maxNum + 1);
           if (!portada && urls.length) portada = urls[0];
         }
 
@@ -466,6 +722,67 @@
       } finally {
         btn.disabled = false;
         btn.textContent = "Guardar y Subir a Pinkeli";
+      }
+    }
+
+    function eliminarProductoActual() {
+      if (productoEditando) eliminarProducto(productoEditando);
+    }
+
+    async function eliminarProducto(p) {
+      const ok = confirm(`¿Seguro que quieres eliminar "${p.codigo} · ${p.nombre}"?\n\nEsto borrará la fila del inventario y enviará su carpeta de fotos a la papelera de Drive.`);
+      if (!ok) return;
+
+      const btnGuardar = document.getElementById("btn-guardar");
+      const btnEliminar = document.getElementById("btn-eliminar");
+      btnGuardar.disabled = true;
+      btnEliminar.disabled = true;
+
+      try {
+        setEstado(`Eliminando ${p.codigo} de Google Sheets...`);
+        await apiGoogle(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}:batchUpdate`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            requests: [
+              {
+                deleteDimension: {
+                  range: {
+                    sheetId: sheetGid,
+                    dimension: "ROWS",
+                    startIndex: p.fila - 1,
+                    endIndex: p.fila,
+                  },
+                },
+              },
+            ],
+          }),
+        });
+
+        setEstado(`Moviendo carpeta ${p.codigo} a la papelera de Drive...`);
+        const folderId = await buscarCarpeta(p.codigo);
+        if (folderId) {
+          await apiGoogle(`https://www.googleapis.com/drive/v3/files/${folderId}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ trashed: true }),
+          });
+        }
+
+        setEstado("Sincronizando catálogo público...");
+        await fetch(`${API_APPS_SCRIPT}?accion=sincronizar`).catch(() => {});
+
+        if (productoEditando && productoEditando.codigo === p.codigo) {
+          productoEditando = null;
+        }
+        await cargarInventario();
+        alert(`Prenda ${p.codigo} eliminada.`);
+      } catch (err) {
+        alert("Error al eliminar: " + err.message);
+        setEstado("Error al eliminar.");
+      } finally {
+        btnGuardar.disabled = false;
+        btnEliminar.disabled = false;
       }
     }
 
