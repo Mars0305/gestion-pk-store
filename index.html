@@ -46,7 +46,6 @@
     }
     .fila-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-    /* Selector de tallas con checkboxes (sincronizado con el catálogo: XXS a XL + Única) */
     .tallas-grid {
       display: flex;
       flex-wrap: wrap;
@@ -135,6 +134,13 @@
       font-size: 0.8rem;
       margin-left: 4px;
     }
+    .tag-agotado {
+      display: inline-block;
+      color: #ff7b7b;
+      font-weight: 700;
+      font-size: 0.8rem;
+      margin-left: 4px;
+    }
     .btn-mini-borrar {
       width: auto;
       margin: 0;
@@ -145,7 +151,6 @@
       color: var(--crema);
     }
 
-    /* Galería de fotos actuales al editar */
     .galeria-actual {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
@@ -209,15 +214,18 @@
       <p style="color: var(--rosa-suave); font-size: 0.95rem;">
         Inicia sesión con una cuenta autorizada para gestionar el inventario.
       </p>
-      <button class="btn-crema" onclick="iniciarSesion()">Conectar con Google</button>
+      <button class="btn-crema" onclick="iniciarSesion(true)">Conectar con Google</button>
     </div>
 
     <!-- PANEL PRINCIPAL -->
     <div id="vista-app" class="oculto">
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
           <h1 style="margin:0;">Inventario Pinkeli</h1>
-          <button class="btn-secundario" style="width:auto; padding:6px 12px; margin:0; font-size:0.85rem;" onclick="modoCrear()">+ Nueva</button>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-secundario" style="width:auto; padding:6px 12px; margin:0; font-size:0.85rem;" onclick="modoCrear()">+ Nueva</button>
+            <button class="btn-secundario" style="width:auto; padding:6px 10px; margin:0; font-size:0.8rem; opacity:0.75;" onclick="cerrarSesion()" title="Cambiar cuenta">Salir</button>
+          </div>
         </div>
         <input type="text" id="buscar" placeholder="Buscar por código o nombre..." oninput="filtrarLista()" />
         <label class="chk-row" style="margin-top:8px;">
@@ -272,7 +280,7 @@
             <input type="number" id="precio" inputmode="decimal" />
           </div>
           <div>
-            <label>Stock</label>
+            <label>Stock (0 = Agotada)</label>
             <input type="number" id="stock" inputmode="numeric" value="1" />
           </div>
         </div>
@@ -282,7 +290,6 @@
           Marcar como "Nuevo" (drop nuevo) en el catálogo
         </label>
 
-        <!-- GALERÍA DE FOTOS ACTUALES (SOLO AL EDITAR) -->
         <div id="seccion-galeria-actual" class="oculto">
           <label>Fotos actuales en Drive (toca borrar si subiste alguna por error)</label>
           <div id="galeria-actual" class="galeria-actual"></div>
@@ -307,6 +314,8 @@
     const NOMBRE_HOJA = "Inventario";
     const API_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbxHPhwBEuHeqWYd28lTYFX0V0LSZdGUcYwng4EmMo0khvMiBKC30gDY_4Ge12dP00-Ggw/exec";
     const SCOPES = "https://www.googleapis.com/auth/drive https://www.googleapis.com/auth/spreadsheets";
+    const STORAGE_TOKEN_KEY = "pinkeli_google_token";
+    const STORAGE_EXP_KEY = "pinkeli_google_token_exp";
 
     let accessToken = null;
     let tokenClient = null;
@@ -315,26 +324,65 @@
     let sheetGid = null;
     let fotosActualesDrive = [];
 
-    window.onload = () => {
+    window.onload = async () => {
       tokenClient = google.accounts.oauth2.initTokenClient({
         client_id: CLIENT_ID,
         scope: SCOPES,
         callback: async (resp) => {
           if (resp.error) {
-            alert("Error al iniciar sesión: " + resp.error);
+            // Si falló renovación silenciosa, mostrar pantalla de login
+            mostrarLogin();
             return;
           }
-          accessToken = resp.access_token;
-          document.getElementById("vista-login").classList.add("oculto");
-          document.getElementById("vista-app").classList.remove("oculto");
-          await obtenerSheetGid();
-          await cargarInventario();
+          guardarTokenLocal(resp.access_token, resp.expires_in || 3500);
+          await entrarAlPanel();
         },
       });
+
+      // Restaurar sesión si el token sigue vigente
+      const tokenGuardado = localStorage.getItem(STORAGE_TOKEN_KEY);
+      const expiraEn = Number(localStorage.getItem(STORAGE_EXP_KEY) || 0);
+
+      if (tokenGuardado && Date.now() < expiraEn) {
+        accessToken = tokenGuardado;
+        try {
+          await entrarAlPanel();
+        } catch (e) {
+          // Token revocado o inválido -> pedir renovación sin pantalla de consentimiento
+          localStorage.removeItem(STORAGE_TOKEN_KEY);
+          tokenClient.requestAccessToken({ prompt: "" });
+        }
+      }
     };
 
-    function iniciarSesion() {
-      tokenClient.requestAccessToken({ prompt: "consent" });
+    function guardarTokenLocal(token, expiresInSec) {
+      accessToken = token;
+      const margenMs = 60 * 1000; // renovar 1 min antes de expirar
+      localStorage.setItem(STORAGE_TOKEN_KEY, token);
+      localStorage.setItem(STORAGE_EXP_KEY, String(Date.now() + expiresInSec * 1000 - margenMs));
+    }
+
+    function iniciarSesion(forzarSelector = false) {
+      tokenClient.requestAccessToken({ prompt: forzarSelector ? "select_account" : "" });
+    }
+
+    function cerrarSesion() {
+      localStorage.removeItem(STORAGE_TOKEN_KEY);
+      localStorage.removeItem(STORAGE_EXP_KEY);
+      accessToken = null;
+      mostrarLogin();
+    }
+
+    function mostrarLogin() {
+      document.getElementById("vista-app").classList.add("oculto");
+      document.getElementById("vista-login").classList.remove("oculto");
+    }
+
+    async function entrarAlPanel() {
+      document.getElementById("vista-login").classList.add("oculto");
+      document.getElementById("vista-app").classList.remove("oculto");
+      await obtenerSheetGid();
+      await cargarInventario();
     }
 
     async function apiGoogle(url, opciones = {}) {
@@ -343,6 +391,11 @@
         opciones.headers || {}
       );
       const res = await fetch(url, { ...opciones, headers });
+      if (res.status === 401) {
+        localStorage.removeItem(STORAGE_TOKEN_KEY);
+        mostrarLogin();
+        throw new Error("Tu sesión de Google expiró. Toca 'Conectar con Google' para continuar.");
+      }
       if (!res.ok) {
         const err = await res.text();
         throw new Error(`Error Google (${res.status}): ${err}`);
@@ -405,9 +458,11 @@
           const div = document.createElement("div");
           div.className = "item-prod";
 
+          const agotado = Number(p.stock) <= 0;
           const span = document.createElement("div");
           span.className = "item-texto";
           span.innerHTML = `${p.codigo} · ${p.nombre} [${p.talla || "S/T"}] (Stock: ${p.stock})` +
+            (agotado ? ` <span class="tag-agotado">(AGOTADA)</span>` : "") +
             (p.nuevo ? ` <span class="tag-drop">(drop nuevo)</span>` : "");
           span.onclick = () => modoEditar(p);
 
@@ -616,9 +671,28 @@
       return res.files && res.files.length ? res.files[0].id : null;
     }
 
-    async function obtenerOCrearCarpeta(codigo) {
+    async function limpiarCarpetaHuerfanaSiExiste(codigo) {
       const existente = await buscarCarpeta(codigo);
-      if (existente) return existente;
+      if (!existente) return;
+      try {
+        await apiGoogle(`https://www.googleapis.com/drive/v3/files/${existente}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ trashed: true }),
+        });
+      } catch (e) {
+        console.warn("No se pudo mandar carpeta huérfana a papelera:", e);
+      }
+    }
+
+    async function obtenerOCrearCarpeta(codigo, esNuevaPrenda = false) {
+      if (esNuevaPrenda) {
+        // Evita heredar fotos viejas si quedó una carpeta huérfana de una prenda borrada antes
+        await limpiarCarpetaHuerfanaSiExiste(codigo);
+      } else {
+        const existente = await buscarCarpeta(codigo);
+        if (existente) return existente;
+      }
 
       const creada = await apiGoogle("https://www.googleapis.com/drive/v3/files?fields=id", {
         method: "POST",
@@ -678,7 +752,7 @@
       const nuevo = document.getElementById("nuevo").checked;
       const files = Array.from(document.getElementById("fotos").files);
 
-      if (!codigo || !nombre || !precio || !stock) {
+      if (!codigo || !nombre || !precio || stock === "") {
         alert("Código, nombre, precio y stock son obligatorios.");
         return;
       }
@@ -697,7 +771,7 @@
 
       try {
         setEstado("Preparando carpeta en Drive...");
-        const folderId = await obtenerOCrearCarpeta(codigo);
+        const folderId = await obtenerOCrearCarpeta(codigo, !productoEditando);
         let portada = productoEditando ? productoEditando.portada : "";
 
         if (files.length) {
@@ -764,6 +838,20 @@
       btnEliminar.disabled = true;
 
       try {
+        setEstado(`Moviendo carpeta ${p.codigo} a la papelera de Drive...`);
+        const folderId = await buscarCarpeta(p.codigo);
+        if (folderId) {
+          try {
+            await apiGoogle(`https://www.googleapis.com/drive/v3/files/${folderId}`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ trashed: true }),
+            });
+          } catch (driveErr) {
+            console.warn("Aviso al mover carpeta en Drive:", driveErr.message);
+          }
+        }
+
         setEstado(`Eliminando ${p.codigo} de Google Sheets...`);
         await apiGoogle(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}:batchUpdate`, {
           method: "POST",
@@ -783,16 +871,6 @@
             ],
           }),
         });
-
-        setEstado(`Moviendo carpeta ${p.codigo} a la papelera de Drive...`);
-        const folderId = await buscarCarpeta(p.codigo);
-        if (folderId) {
-          await apiGoogle(`https://www.googleapis.com/drive/v3/files/${folderId}`, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ trashed: true }),
-          });
-        }
 
         setEstado("Sincronizando catálogo público...");
         await fetch(`${API_APPS_SCRIPT}?accion=sincronizar`).catch(() => {});
