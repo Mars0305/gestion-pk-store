@@ -39,7 +39,7 @@
       background: var(--beige-fondo);
       color: var(--texto-oscuro);
       min-height: 100vh;
-      padding-bottom: 40px;
+      padding-bottom: 70px;
     }
 
     /* ================= HEADER ================= */
@@ -162,6 +162,17 @@
       gap: 12px;
     }
 
+    .stock-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .stock-input-row input {
+      flex: 1;
+      min-width: 0;
+    }
+
     /* ================= TALLAS ================= */
     .tallas-grid {
       display: flex;
@@ -214,6 +225,17 @@
       width: 17px;
       height: 17px;
       accent-color: var(--vino-principal);
+      flex-shrink: 0;
+    }
+
+    /* ================= TOOLBAR INVENTARIO ================= */
+    .toolbar-inventario {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
     }
 
     /* ================= BOTONES ================= */
@@ -234,7 +256,16 @@
       color: var(--crema);
     }
     .btn-vino:hover { background: var(--vino-suave); transform: translateY(-1px); }
-    .btn-vino:disabled, .btn-peligro:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .btn-vino:disabled,
+    .btn-peligro:disabled,
+    .btn-agotar-masivo:disabled,
+    .btn-mini-agotar:disabled,
+    .btn-mini-borrar:disabled,
+    .btn-form-agotar:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
 
     .btn-crema-top {
       width: auto;
@@ -265,12 +296,43 @@
     }
     .btn-peligro:hover { background: #89161d; }
 
+    .btn-agotar-masivo {
+      width: auto;
+      margin: 0;
+      padding: 8px 14px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+      background: var(--vino-oscuro);
+      color: var(--crema);
+      white-space: nowrap;
+    }
+    .btn-agotar-masivo:hover:not(:disabled) {
+      background: var(--vino-suave);
+    }
+
+    .btn-form-agotar {
+      width: auto;
+      margin: 0;
+      padding: 0 14px;
+      font-size: 0.82rem;
+      border-radius: 10px;
+      background: var(--beige-suave);
+      color: var(--vino-oscuro);
+      border: 1px solid var(--vino-suave);
+      white-space: nowrap;
+    }
+    .btn-form-agotar:hover:not(:disabled) {
+      background: var(--vino-principal);
+      color: var(--crema);
+      border-color: var(--vino-principal);
+    }
+
     /* ================= GRID VISUAL DE PRENDAS ================= */
     .lista-productos {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 14px;
-      max-height: 520px;
+      max-height: 540px;
       overflow-y: auto;
       padding: 12px;
       background: var(--beige-suave);
@@ -414,17 +476,41 @@
     }
     .prod-stock.cero { color: var(--rojo-peligro); }
 
+    .prod-acciones {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 8px;
+    }
+
+    .btn-mini-agotar,
     .btn-mini-borrar {
       width: 100%;
-      margin-top: 8px;
-      padding: 6px 8px;
-      font-size: 0.75rem;
+      margin-top: 0;
+      padding: 6px 4px;
+      font-size: 0.72rem;
       border-radius: 7px;
+      white-space: nowrap;
+    }
+
+    .btn-mini-agotar {
+      background: var(--beige-suave);
+      color: var(--vino-oscuro);
+      border: 1px solid var(--vino-suave);
+    }
+    .btn-mini-agotar:hover:not(:disabled) {
+      background: var(--vino-principal);
+      color: var(--crema);
+      border-color: var(--vino-principal);
+    }
+
+    .btn-mini-borrar {
       background: var(--rosa-pastel);
       color: var(--rojo-peligro);
       border: 1px solid #f5b8bc;
     }
-    .btn-mini-borrar:hover {
+    .btn-mini-borrar:hover:not(:disabled) {
       background: var(--rojo-peligro);
       color: var(--crema);
       border-color: var(--rojo-peligro);
@@ -498,6 +584,44 @@
       color: var(--texto-muted);
     }
 
+    /* ================= TOAST DE CONFIRMACIÓN RÁPIDA ================= */
+    .toast-aviso {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      background: var(--vino-oscuro);
+      color: var(--crema);
+      border: 1px solid rgba(243, 198, 204, 0.35);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      max-width: 92vw;
+      font-size: 0.83rem;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+      z-index: 9999;
+    }
+
+    .toast-aviso.error {
+      background: var(--rojo-peligro);
+    }
+
+    .btn-toast-undo {
+      width: auto;
+      margin: 0;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      border-radius: 6px;
+      background: var(--rosa-suave);
+      color: var(--vino-oscuro);
+      white-space: nowrap;
+    }
+    .btn-toast-undo:hover {
+      background: var(--crema);
+    }
+
     .oculto { display: none; }
 
     /* ================= RESPONSIVE ================= */
@@ -524,11 +648,14 @@
         grid-template-columns: repeat(2, 1fr);
         gap: 10px;
         padding: 10px;
-        max-height: 460px;
+        max-height: 480px;
       }
       .fila-2 {
         grid-template-columns: 1fr;
         gap: 0;
+      }
+      .btn-agotar-masivo {
+        width: 100%;
       }
     }
   </style>
@@ -567,10 +694,15 @@
           <span id="contador-prendas" style="font-size:0.82rem; color:var(--texto-muted); font-weight:500;"></span>
         </div>
         <input type="text" id="buscar" placeholder="Buscar por código o nombre..." oninput="filtrarLista()" />
-        <label class="chk-row" style="margin-top:8px;">
-          <input type="checkbox" id="filtro-solo-drop" onchange="filtrarLista()" />
-          Mostrar solo prendas marcadas como (drop nuevo)
-        </label>
+        <div class="toolbar-inventario">
+          <label class="chk-row" style="margin:0;">
+            <input type="checkbox" id="filtro-solo-drop" onchange="filtrarLista()" />
+            Mostrar solo prendas marcadas como (drop nuevo)
+          </label>
+          <button type="button" id="btn-agotar-visibles" class="btn-agotar-masivo" onclick="agotarVisibles()">
+            Poner en 0 (0)
+          </button>
+        </div>
         <div id="lista" class="lista-productos"></div>
       </div>
 
@@ -621,7 +753,12 @@
           </div>
           <div>
             <label>Stock (0 = Agotada)</label>
-            <input type="number" id="stock" inputmode="numeric" value="1" />
+            <div class="stock-input-row">
+              <input type="number" id="stock" inputmode="numeric" value="1" />
+              <button type="button" id="btn-form-agotar" class="btn-form-agotar oculto" onclick="agotarDesdeFormulario()">
+                Poner 0 y guardar
+              </button>
+            </div>
           </div>
         </div>
 
@@ -646,6 +783,12 @@
     </div>
   </div>
 
+  <!-- TOAST PARA FEEDBACK RÁPIDO -->
+  <div id="toast-aviso" class="toast-aviso oculto" role="status" aria-live="polite">
+    <span id="toast-texto"></span>
+    <button type="button" id="toast-undo" class="btn-toast-undo oculto">Deshacer</button>
+  </div>
+
   <script>
     // ================= CONFIGURACIÓN =================
     const CLIENT_ID = "656240257687-qoekk7h2oqft4b05vm2amt2sm156o9rh.apps.googleusercontent.com";
@@ -663,6 +806,12 @@
     let productoEditando = null;
     let sheetGid = null;
     let fotosActualesDrive = [];
+
+    const codigosActualizandoStock = new Set();
+    let bloqueandoStockMasivo = false;
+    let syncEnCurso = null;
+    let syncPendiente = false;
+    let toastTimer = null;
 
     window.onload = async () => {
       tokenClient = google.accounts.oauth2.initTokenClient({
@@ -740,10 +889,75 @@
       return res.json();
     }
 
+    function sincronizarCatalogo() {
+      if (syncEnCurso) {
+        syncPendiente = true;
+        return syncEnCurso;
+      }
+      syncEnCurso = (async () => {
+        do {
+          syncPendiente = false;
+          await fetch(`${API_APPS_SCRIPT}?accion=sincronizar`).catch(() => {});
+        } while (syncPendiente);
+      })().finally(() => {
+        syncEnCurso = null;
+      });
+      return syncEnCurso;
+    }
+
+    function mostrarToast(mensaje, opciones = {}) {
+      const toast = document.getElementById("toast-aviso");
+      const texto = document.getElementById("toast-texto");
+      const btnUndo = document.getElementById("toast-undo");
+
+      if (toastTimer) clearTimeout(toastTimer);
+
+      texto.textContent = mensaje;
+      toast.classList.toggle("error", Boolean(opciones.error));
+
+      if (typeof opciones.onUndo === "function") {
+        btnUndo.classList.remove("oculto");
+        btnUndo.onclick = () => {
+          btnUndo.classList.add("oculto");
+          toast.classList.add("oculto");
+          if (toastTimer) clearTimeout(toastTimer);
+          opciones.onUndo();
+        };
+      } else {
+        btnUndo.classList.add("oculto");
+        btnUndo.onclick = null;
+      }
+
+      toast.classList.remove("oculto");
+      toastTimer = setTimeout(() => {
+        toast.classList.add("oculto");
+      }, opciones.duracionMs || 4500);
+    }
+
     async function obtenerSheetGid() {
       const meta = await apiGoogle(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}?fields=sheets.properties`);
       const hoja = (meta.sheets || []).find((s) => s.properties.title === NOMBRE_HOJA);
       sheetGid = hoja ? hoja.properties.sheetId : 0;
+    }
+
+    function actualizarContador() {
+      const totalDrops = productos.filter((p) => p.nuevo).length;
+      const totalAgotadas = productos.filter((p) => Number(p.stock) <= 0).length;
+      document.getElementById("contador-prendas").textContent =
+        `${productos.length} prendas · ${totalDrops} drop nuevo · ${totalAgotadas} agotadas`;
+    }
+
+    function actualizarEstadoBtnFormAgotar() {
+      const btn = document.getElementById("btn-form-agotar");
+      if (!productoEditando) {
+        btn.classList.add("oculto");
+        return;
+      }
+      btn.classList.remove("oculto");
+      const agotado = Number(productoEditando.stock) <= 0;
+      const ocupado = codigosActualizandoStock.has(productoEditando.codigo) || bloqueandoStockMasivo;
+      btn.disabled = agotado || ocupado;
+      btn.textContent = ocupado ? "Actualizando..." : (agotado ? "Ya en 0" : "Poner 0 y guardar");
     }
 
     async function cargarInventario() {
@@ -766,9 +980,15 @@
       }));
 
       filtrarLista();
-      if (!productoEditando) modoCrear(false);
+      if (!productoEditando) {
+        modoCrear(false);
+      } else {
+        const ref = productos.find((item) => item.codigo === productoEditando.codigo);
+        if (ref) productoEditando = ref;
+        actualizarEstadoBtnFormAgotar();
+      }
+      actualizarContador();
       const totalDrops = productos.filter((p) => p.nuevo).length;
-      document.getElementById("contador-prendas").textContent = `${productos.length} prendas · ${totalDrops} drop nuevo`;
       setEstado(`Conectado · ${productos.length} prendas (${totalDrops} en drop nuevo).`);
     }
 
@@ -780,17 +1000,27 @@
       return `PK-${String(sig).padStart(3, "0")}`;
     }
 
-    function filtrarLista() {
+    function obtenerFiltrados() {
       const q = document.getElementById("buscar").value.trim().toLowerCase();
       const soloDrop = document.getElementById("filtro-solo-drop").checked;
-      const cont = document.getElementById("lista");
-      cont.innerHTML = "";
-
-      const filtrados = productos.filter((p) => {
+      return productos.filter((p) => {
         const coincideTexto = !q || p.codigo.toLowerCase().includes(q) || p.nombre.toLowerCase().includes(q);
         const coincideDrop = !soloDrop || p.nuevo;
         return coincideTexto && coincideDrop;
       });
+    }
+
+    function filtrarLista() {
+      const cont = document.getElementById("lista");
+      cont.innerHTML = "";
+
+      const filtrados = obtenerFiltrados();
+      const disponiblesFiltradas = filtrados.filter((p) => Number(p.stock) > 0);
+      const btnMasivo = document.getElementById("btn-agotar-visibles");
+      btnMasivo.textContent = bloqueandoStockMasivo
+        ? "Poniendo en 0..."
+        : `Poner en 0 (${disponiblesFiltradas.length})`;
+      btnMasivo.disabled = bloqueandoStockMasivo || disponiblesFiltradas.length === 0;
 
       if (!filtrados.length) {
         cont.innerHTML = `<div class="estado-vacio">No se encontraron prendas con ese filtro.</div>`;
@@ -799,6 +1029,7 @@
 
       filtrados.forEach((p) => {
         const agotado = Number(p.stock) <= 0;
+        const actualizando = codigosActualizandoStock.has(p.codigo) || bloqueandoStockMasivo;
         const card = document.createElement("div");
         card.className = `prod-card ${agotado ? "agotada" : ""} ${productoEditando && productoEditando.codigo === p.codigo ? "editando" : ""}`;
         card.onclick = () => modoEditar(p);
@@ -858,24 +1089,167 @@
         ps.className = "prod-precio-stock";
         ps.innerHTML = `<span class="prod-precio">C$${p.precio || 0}</span><span class="prod-stock ${agotado ? "cero" : ""}">Stock: ${p.stock}</span>`;
 
+        const acciones = document.createElement("div");
+        acciones.className = "prod-acciones";
+
+        const btnAgotar = document.createElement("button");
+        btnAgotar.type = "button";
+        btnAgotar.className = "btn-mini-agotar";
+        btnAgotar.disabled = agotado || actualizando;
+        btnAgotar.textContent = actualizando ? "..." : (agotado ? "En 0" : "Stock 0");
+        btnAgotar.onclick = (e) => {
+          e.stopPropagation();
+          actualizarStockUnico(p, 0, true);
+        };
+
         const btnDel = document.createElement("button");
+        btnDel.type = "button";
         btnDel.className = "btn-mini-borrar";
+        btnDel.disabled = actualizando;
         btnDel.textContent = "Eliminar";
         btnDel.onclick = (e) => {
           e.stopPropagation();
           eliminarProducto(p);
         };
 
+        acciones.appendChild(btnAgotar);
+        acciones.appendChild(btnDel);
+
         body.appendChild(cod);
         body.appendChild(nom);
         body.appendChild(meta);
         body.appendChild(ps);
-        body.appendChild(btnDel);
+        body.appendChild(acciones);
 
         card.appendChild(imgWrap);
         card.appendChild(body);
         cont.appendChild(card);
       });
+    }
+
+    async function actualizarStockUnico(p, nuevoStock, mostrarUndo = true) {
+      const stockAnterior = Number(p.stock);
+      const stockPrevValido = Number.isFinite(stockAnterior) ? stockAnterior : 1;
+      if (stockPrevValido === nuevoStock) return;
+      if (codigosActualizandoStock.has(p.codigo) || bloqueandoStockMasivo) return;
+
+      codigosActualizandoStock.add(p.codigo);
+      setEstado(`Actualizando stock de ${p.codigo} a ${nuevoStock}...`);
+      actualizarEstadoBtnFormAgotar();
+      filtrarLista();
+
+      try {
+        await apiGoogle(
+          `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${NOMBRE_HOJA}!G${p.fila}?valueInputOption=USER_ENTERED`,
+          {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ values: [[nuevoStock]] }),
+          }
+        );
+
+        p.stock = String(nuevoStock);
+        if (productoEditando && productoEditando.codigo === p.codigo) {
+          productoEditando.stock = String(nuevoStock);
+          document.getElementById("stock").value = String(nuevoStock);
+        }
+
+        codigosActualizandoStock.delete(p.codigo);
+        actualizarContador();
+        actualizarEstadoBtnFormAgotar();
+        filtrarLista();
+        setEstado(`${p.codigo} actualizado a stock ${nuevoStock}. Sincronizando catálogo...`);
+
+        const msg = nuevoStock === 0
+          ? `${p.codigo} en stock 0 y sincronizando.`
+          : `${p.codigo} restaurado a stock ${nuevoStock}.`;
+
+        mostrarToast(msg, {
+          onUndo: mostrarUndo ? () => actualizarStockUnico(p, stockPrevValido, false) : null,
+          duracionMs: mostrarUndo ? 6000 : 3500,
+        });
+
+        await sincronizarCatalogo();
+        setEstado(`${p.codigo} actualizado a stock ${nuevoStock} y publicado.`);
+      } catch (err) {
+        codigosActualizandoStock.delete(p.codigo);
+        actualizarEstadoBtnFormAgotar();
+        filtrarLista();
+        setEstado(`Error al actualizar stock de ${p.codigo}.`);
+        mostrarToast(`Error en ${p.codigo}: ${err.message}`, { error: true, duracionMs: 5500 });
+      }
+    }
+
+    function agotarDesdeFormulario() {
+      if (productoEditando) {
+        actualizarStockUnico(productoEditando, 0, true);
+      }
+    }
+
+    async function agotarVisibles() {
+      if (bloqueandoStockMasivo) return;
+      const objetivo = obtenerFiltrados().filter((p) => Number(p.stock) > 0);
+      if (!objetivo.length) {
+        mostrarToast("Todas las prendas visibles ya están en stock 0.");
+        return;
+      }
+
+      const hayFiltro = document.getElementById("buscar").value.trim() !== "" ||
+        document.getElementById("filtro-solo-drop").checked;
+
+      const mensajeConfirm = hayFiltro
+        ? `¿Poner en stock 0 las ${objetivo.length} prendas visibles del filtro actual?\n\nSe actualizará Google Sheets y el catálogo público automáticamente.`
+        : `¿Poner en stock 0 TODAS las ${objetivo.length} prendas con existencia?\n\nSe actualizará Google Sheets y el catálogo público automáticamente.`;
+
+      if (!confirm(mensajeConfirm)) return;
+
+      bloqueandoStockMasivo = true;
+      setEstado(`Poniendo ${objetivo.length} prendas en stock 0...`);
+      actualizarEstadoBtnFormAgotar();
+      filtrarLista();
+
+      try {
+        const data = objetivo.map((p) => ({
+          range: `${NOMBRE_HOJA}!G${p.fila}`,
+          values: [[0]],
+        }));
+
+        await apiGoogle(
+          `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values:batchUpdate`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              valueInputOption: "USER_ENTERED",
+              data,
+            }),
+          }
+        );
+
+        objetivo.forEach((p) => {
+          p.stock = "0";
+          if (productoEditando && productoEditando.codigo === p.codigo) {
+            productoEditando.stock = "0";
+            document.getElementById("stock").value = "0";
+          }
+        });
+
+        setEstado("Sincronizando catálogo público...");
+        await sincronizarCatalogo();
+
+        bloqueandoStockMasivo = false;
+        actualizarContador();
+        actualizarEstadoBtnFormAgotar();
+        filtrarLista();
+        setEstado(`Listo · ${objetivo.length} prendas puestas en stock 0 y publicadas.`);
+        mostrarToast(`${objetivo.length} prendas actualizadas a stock 0.`);
+      } catch (err) {
+        bloqueandoStockMasivo = false;
+        actualizarEstadoBtnFormAgotar();
+        filtrarLista();
+        setEstado("Error al actualizar stock masivo.");
+        mostrarToast(`Error masivo: ${err.message}`, { error: true, duracionMs: 5500 });
+      }
     }
 
     function setTallasSeleccionadas(tallaStr) {
@@ -913,6 +1287,7 @@
       document.getElementById("btn-eliminar").classList.add("oculto");
       document.getElementById("seccion-galeria-actual").classList.add("oculto");
       document.getElementById("galeria-actual").innerHTML = "";
+      actualizarEstadoBtnFormAgotar();
       filtrarLista();
       if (hacerScroll) {
         document.getElementById("card-formulario").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -933,6 +1308,7 @@
       document.getElementById("fotos").value = "";
       document.getElementById("preview-fotos").textContent = "Opcional: agrega más fotos a esta prenda.";
       document.getElementById("btn-eliminar").classList.remove("oculto");
+      actualizarEstadoBtnFormAgotar();
       filtrarLista();
       document.getElementById("card-formulario").scrollIntoView({ behavior: "smooth", block: "start" });
 
@@ -1016,7 +1392,7 @@
         }
 
         setEstado("Sincronizando catálogo público...");
-        await fetch(`${API_APPS_SCRIPT}?accion=sincronizar`).catch(() => {});
+        await sincronizarCatalogo();
 
         await cargarGaleriaActual(p);
         setEstado(`Foto ${foto.name} eliminada.`);
@@ -1214,7 +1590,7 @@
         }
 
         setEstado("Sincronizando catálogo público...");
-        await fetch(`${API_APPS_SCRIPT}?accion=sincronizar`).catch(() => {});
+        await sincronizarCatalogo();
 
         productoEditando = null;
         await cargarInventario();
@@ -1277,7 +1653,7 @@
         });
 
         setEstado("Sincronizando catálogo público...");
-        await fetch(`${API_APPS_SCRIPT}?accion=sincronizar`).catch(() => {});
+        await sincronizarCatalogo();
 
         if (productoEditando && productoEditando.codigo === p.codigo) {
           productoEditando = null;
